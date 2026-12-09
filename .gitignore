@@ -1,0 +1,11 @@
+# 本机真实配置（含机器路径），发布只带 example
+seppia-proxy.json
+
+# 运行日志（代理会写入 logs/）
+logs/
+*.log
+
+# node / 编辑器杂物
+node_modules/
+.DS_Store
+Thumbs.db

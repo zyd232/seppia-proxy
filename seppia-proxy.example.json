@@ -1,0 +1,28 @@
+{
+  "_comment": "Copy this file to seppia-proxy.json (or point SEPPIA_PROXY_CONFIG at it) and fill in your own paths. Keys starting with _ are ignored by the proxy.",
+
+  "listenHost": "0.0.0.0",
+  "listenPort": 8080,
+  "backendPort": 18080,
+  "unloadedGraceMs": 0,
+  "healthTimeoutMs": 120000,
+  "logFile": "logs/proxy.log",
+  "quietPaths": ["/health", "/v1/stats", "/v1/models"],
+
+  "seppiaExe": "/absolute/path/to/seppia(.exe)",
+
+  "apiKey": "",
+
+  "serveArgs": [
+    "serve",
+    "/absolute/path/to/your-model.gguf",
+    "--host", "127.0.0.1",
+    "--port", "{port}",
+    "--model-id", "your-model-name",
+    "--drafter", "dflash2",
+    "--drafter-path", "/absolute/path/to/dflash2-safetensors-dir",
+    "--draft-tokens", "6",
+    "--quant", "kv=seal2",
+    "--embed-host"
+  ]
+}
