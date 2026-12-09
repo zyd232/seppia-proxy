@@ -262,11 +262,25 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // unload-confirmation poller: empty model list while down
-  if (req.method === 'GET' && url === '/v1/models' && !(await probeHealthy())) {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ object: 'list', data: [] }));
-    return;
+  // engine-down short-circuit: read-only polls (the seppia web UI probes
+  // /health and /v1/stats every ~0.5 s) must never auto-respawn the engine —
+  // only real (POST) requests may. Otherwise an open browser tab would keep
+  // waking the model right after an unload.
+  if (!(await probeHealthy())) {
+    const pathOnly = (req.url || '').split('?')[0].toLowerCase();
+    if (pathOnly === '/v1/models') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ object: 'list', data: [] }));
+      return;
+    }
+    if (req.method === 'GET') {
+      if (!QUIET_PATHS.has(pathOnly)) log(req.method, req.url, '-> 503 (engine stopped, no respawn)');
+      res.writeHead(503, { 'content-type': 'application/json' });
+      res.end(
+        JSON.stringify({ error: { message: 'engine stopped; non-POST requests do not respawn it', code: 503 } })
+      );
+      return;
+    }
   }
 
   const ok = await ensureEngine();
