@@ -31,7 +31,7 @@
 ```text
 seppia-proxy/
 ├── seppia-proxy-start.bat     启动器（控制台窗口 = 实时日志）
-├── seppia-proxy.json          你的配置（不进版本库）
+├── seppia-proxy.json          你的配置
 ├── seppia-proxy.example.json  配置模板
 ├── README.md / README_CN.md   文档
 ├── src/
@@ -84,7 +84,6 @@ seppia-proxy/
 - **ComfyUI 的 LLM 节点**：凡是自动探测服务器、用 `POST /models/unload` 卸载的节点，都不用改——把地址指向代理即可。
 - **自己已经在跑 seppia？** 先停掉再开代理——两个都要抢同一个端口。
 - **卸载之后的第一次请求较慢**：seppia 需要重新加载模型。软件超时放弃的话，配置一次重试即可。
-- **分享配置时**不要公开 `seppia-proxy.json`（内含路径与可能的密码），分发 `seppia-proxy.example.json` 即可。
 
 ## 许可
 

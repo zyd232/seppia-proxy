@@ -31,7 +31,7 @@ Then point your app at `http://127.0.0.1:8080/v1` — exactly as if it were talk
 ```text
 seppia-proxy/
 ├── seppia-proxy-start.bat     launcher (visible console = live log)
-├── seppia-proxy.json          your settings (not committed)
+├── seppia-proxy.json          your settings
 ├── seppia-proxy.example.json  template
 ├── README.md / README_CN.md   documentation
 ├── src/
@@ -84,7 +84,6 @@ Good to know:
 - **ComfyUI LLM nodes**: nodes that auto-detect the server and unload it via `POST /models/unload` work with no changes at all — just point them at the proxy's address.
 - **Already running seppia yourself?** Stop it before starting the proxy — both want the same port.
 - **The first request after an unload is slower**: seppia is reloading the model. If your app times out, configure a single retry.
-- **Sharing your setup?** Do not publish `seppia-proxy.json` (it contains your paths and possibly a password); distribute `seppia-proxy.example.json` instead.
 
 ## License
 
