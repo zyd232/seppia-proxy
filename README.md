@@ -9,6 +9,7 @@ A proxy that sits in front of the [seppia](https://github.com/sfumato-ai/seppia)
 - When you (or your workflow) send `POST /models/unload`, the proxy stops seppia and the video memory is free again in under a second.
 - On the next request, the proxy restarts seppia automatically and forwards the response. The first request after an unload simply takes a few seconds longer.
 - Everything else — chat, streaming, images — passes through unchanged.
+- While the engine is down (killed, crashed or not yet started), `GET /v1/models` answers with the model entry derived from `--model-id` / `--ctx` / `--vision` in `serveArgs`, so clients can keep listing the model. Inside the unload grace window it still returns an empty list — that is the unload-confirmation signal.
 
 ## What you need
 

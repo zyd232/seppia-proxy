@@ -53,6 +53,29 @@ const HEALTH_TIMEOUT_MS = Number(cfg.healthTimeoutMs ?? 120000);
 const SEPIA_EXE = cfg.seppiaExe ?? 'seppia.exe';
 const SERVE_ARGS = Array.isArray(cfg.serveArgs) ? cfg.serveArgs : [];
 
+// Offline model announcement: derived from the serveArgs already in the
+// config (--model-id / --ctx / --vision), so a killed or not-yet-started
+// engine can still answer GET /v1/models with its real model entry instead
+// of an empty list. No extra config needed.
+function findArg(flag) {
+  const i = SERVE_ARGS.indexOf(flag);
+  return i >= 0 && i + 1 < SERVE_ARGS.length ? String(SERVE_ARGS[i + 1]) : null;
+}
+const OFFLINE_MODELS = (() => {
+  const id = findArg('--model-id');
+  if (!id) return [];
+  const ctx = Number(findArg('--ctx'));
+  const entry = {
+    id,
+    object: 'model',
+    created: Math.floor(Date.now() / 1000),
+    owned_by: 'seppia',
+  };
+  if (Number.isFinite(ctx) && ctx > 0) entry.max_model_len = ctx;
+  if (SERVE_ARGS.includes('--vision')) entry.input_modalities = ['text', 'image'];
+  return [entry];
+})();
+
 // Paths that are polled continuously by the seppia web UI and by health
 // checks; logging them produces nothing but noise. Any status on these paths
 // is silent; every other request (including 4xx/5xx) is logged.
@@ -269,8 +292,12 @@ const server = http.createServer(async (req, res) => {
   if (!(await probeHealthy())) {
     const pathOnly = (req.url || '').split('?')[0].toLowerCase();
     if (pathOnly === '/v1/models') {
+      // During the unload grace window the empty list is the unload-
+      // confirmation signal; once it lapses (or the engine was simply
+      // killed / never started), announce the configured model instead.
+      const data = Date.now() < stayDownUntil ? [] : OFFLINE_MODELS;
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ object: 'list', data: [] }));
+      res.end(JSON.stringify({ object: 'list', data }));
       return;
     }
     if (req.method === 'GET') {
